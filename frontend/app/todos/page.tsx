@@ -15,7 +15,6 @@ export default function TodosPage() {
     useAuthStore();
   const [todos, setTodos] = useState<Todo[]>([]);
   const [loading, setLoading] = useState(true);
-  const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
     if (!isAuthenticated) {
@@ -29,13 +28,8 @@ export default function TodosPage() {
   }, [isAuthenticated, accessToken, router]);
 
   async function handleCreate(data: CreateTodoRequest) {
-    setSubmitting(true);
-    try {
-      const todo = await todosLib.create(data, accessToken!);
-      setTodos((prev) => [todo, ...prev]);
-    } finally {
-      setSubmitting(false);
-    }
+    const todo = await todosLib.create(data, accessToken!);
+    setTodos((prev) => [todo, ...prev]);
   }
 
   async function handleUpdate(id: string, data: UpdateTodoRequest) {
@@ -74,7 +68,7 @@ export default function TodosPage() {
         </Button>
       </div>
       <div className="mb-6">
-        <TodoForm onSubmit={handleCreate} loading={submitting} />
+        <TodoForm onSubmit={handleCreate} />
       </div>
       <TodoList todos={todos} onUpdate={handleUpdate} onDelete={handleDelete} />
     </div>

@@ -1,6 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { todoSchema, type TodoSchema } from "@/lib/validators";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -17,49 +19,61 @@ import type { CreateTodoRequest } from "@/types/todo";
 
 interface Props {
   onSubmit: (data: CreateTodoRequest) => Promise<void>;
-  loading: boolean;
 }
 
-export function TodoForm({ onSubmit, loading }: Props) {
-  const [title, setTitle] = useState("");
-  const [description, setDescription] = useState("");
-  const [priority, setPriority] = useState<TodoPriority>(TodoPriority.Medium);
+export function TodoForm({ onSubmit }: Props) {
+  const {
+    register,
+    handleSubmit,
+    reset,
+    setValue,
+    formState: { errors, isSubmitting },
+  } = useForm<TodoSchema>({
+    resolver: zodResolver(todoSchema),
+    defaultValues: { priority: TodoPriority.Medium },
+  });
 
-  async function handleSubmit(e: React.SyntheticEvent) {
-    e.preventDefault();
-    await onSubmit({ title, description: description || undefined, priority });
-    setTitle("");
-    setDescription("");
-    setPriority(TodoPriority.Medium);
+  async function onValid(data: TodoSchema) {
+    await onSubmit({
+      title: data.title,
+      description: data.description || undefined,
+      priority: data.priority,
+    });
+    reset();
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
+    <form onSubmit={handleSubmit(onValid)} className="space-y-4">
       <div className="space-y-2">
         <Label htmlFor="title">Title</Label>
         <Input
           id="title"
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
           placeholder="What needs to be done?"
-          required
+          {...register("title")}
         />
+        {errors.title && (
+          <p className="text-xs text-destructive">{errors.title.message}</p>
+        )}
       </div>
       <div className="space-y-2">
         <Label htmlFor="description">Description</Label>
         <Textarea
           id="description"
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
           placeholder="Optional details..."
           rows={2}
+          {...register("description")}
         />
+        {errors.description && (
+          <p className="text-xs text-destructive">
+            {errors.description.message}
+          </p>
+        )}
       </div>
       <div className="space-y-2">
         <Label>Priority</Label>
         <Select
-          value={String(priority)}
-          onValueChange={(v) => setPriority(Number(v) as TodoPriority)}
+          defaultValue={String(TodoPriority.Medium)}
+          onValueChange={(v) => setValue("priority", Number(v) as TodoPriority)}
         >
           <SelectTrigger>
             <SelectValue />
@@ -71,8 +85,8 @@ export function TodoForm({ onSubmit, loading }: Props) {
           </SelectContent>
         </Select>
       </div>
-      <Button type="submit" disabled={loading}>
-        {loading ? "Adding..." : "Add todo"}
+      <Button type="submit" disabled={isSubmitting}>
+        {isSubmitting ? "Adding..." : "Add todo"}
       </Button>
     </form>
   );
