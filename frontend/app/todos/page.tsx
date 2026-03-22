@@ -8,12 +8,13 @@ import { todosLib } from "@/lib/todos";
 import { TodoForm } from "@/components/todos/TodoForm";
 import { TodoList } from "@/components/todos/TodoList";
 import { TodoEditDialog } from "@/components/todos/TodoEditDialog";
+import { TodoSkeleton } from "@/components/todos/TodoSkeleton";
 import { Button } from "@/components/ui/button";
-import { LogOut } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
+import { LogOut, Search } from "lucide-react";
 import { TodoPriority } from "@/types/todo";
 import type { Todo, CreateTodoRequest, UpdateTodoRequest } from "@/types/todo";
-import { TodoSkeleton } from "@/components/todos/TodoSkeleton";
-import { Skeleton } from "@/components/ui/skeleton";
 
 type StatusFilter = "all" | "active" | "completed";
 type PriorityFilter = "all" | TodoPriority;
@@ -27,6 +28,7 @@ export default function TodosPage() {
   const [editTodo, setEditTodo] = useState<Todo | null>(null);
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [priorityFilter, setPriorityFilter] = useState<PriorityFilter>("all");
+  const [search, setSearch] = useState("");
 
   useEffect(() => {
     if (!isAuthenticated) {
@@ -48,6 +50,13 @@ export default function TodosPage() {
     .filter((t) => {
       if (priorityFilter === "all") return true;
       return t.priority === priorityFilter;
+    })
+    .filter((t) => {
+      if (!search) return true;
+      return (
+        t.title.toLowerCase().includes(search.toLowerCase()) ||
+        t.description?.toLowerCase().includes(search.toLowerCase())
+      );
     });
 
   async function handleCreate(data: CreateTodoRequest) {
@@ -152,50 +161,62 @@ export default function TodosPage() {
         </div>
 
         <div>
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">
-              Tasks ({todos.length - completed} remaining)
-            </h2>
-          </div>
-
-          <div className="flex flex-wrap gap-2 mb-4">
-            <div className="flex rounded-lg border overflow-hidden">
-              {(["all", "active", "completed"] as StatusFilter[]).map((s) => (
-                <button
-                  key={s}
-                  onClick={() => setStatusFilter(s)}
-                  className={`px-3 py-1.5 text-xs font-medium capitalize transition-colors ${
-                    statusFilter === s
-                      ? "bg-primary text-primary-foreground"
-                      : "bg-card text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  {s}
-                </button>
-              ))}
+          <div className="space-y-3 mb-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">
+                Tasks ({todos.length - completed} remaining)
+              </h2>
             </div>
 
-            <div className="flex rounded-lg border overflow-hidden">
-              {(
-                [
-                  { value: "all", label: "All" },
-                  { value: TodoPriority.Low, label: "Low" },
-                  { value: TodoPriority.Medium, label: "Medium" },
-                  { value: TodoPriority.High, label: "High" },
-                ] as { value: PriorityFilter; label: string }[]
-              ).map((p) => (
-                <button
-                  key={p.label}
-                  onClick={() => setPriorityFilter(p.value)}
-                  className={`px-3 py-1.5 text-xs font-medium transition-colors ${
-                    priorityFilter === p.value
-                      ? "bg-primary text-primary-foreground"
-                      : "bg-card text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  {p.label}
-                </button>
-              ))}
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                placeholder="Search todos..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="pl-9"
+              />
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              <div className="flex rounded-lg border overflow-hidden">
+                {(["all", "active", "completed"] as StatusFilter[]).map((s) => (
+                  <button
+                    key={s}
+                    onClick={() => setStatusFilter(s)}
+                    className={`px-3 py-1.5 text-xs font-medium capitalize transition-colors ${
+                      statusFilter === s
+                        ? "bg-primary text-primary-foreground"
+                        : "bg-card text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    {s}
+                  </button>
+                ))}
+              </div>
+
+              <div className="flex rounded-lg border overflow-hidden">
+                {(
+                  [
+                    { value: "all", label: "All" },
+                    { value: TodoPriority.Low, label: "Low" },
+                    { value: TodoPriority.Medium, label: "Medium" },
+                    { value: TodoPriority.High, label: "High" },
+                  ] as { value: PriorityFilter; label: string }[]
+                ).map((p) => (
+                  <button
+                    key={p.label}
+                    onClick={() => setPriorityFilter(p.value)}
+                    className={`px-3 py-1.5 text-xs font-medium transition-colors ${
+                      priorityFilter === p.value
+                        ? "bg-primary text-primary-foreground"
+                        : "bg-card text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    {p.label}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
 
