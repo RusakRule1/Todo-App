@@ -8,6 +8,7 @@ import { TodoForm } from "@/components/todos/TodoForm";
 import { TodoList } from "@/components/todos/TodoList";
 import { TodoEditDialog } from "@/components/todos/TodoEditDialog";
 import { Button } from "@/components/ui/button";
+import { LogOut } from "lucide-react";
 import type { Todo, CreateTodoRequest, UpdateTodoRequest } from "@/types/todo";
 
 export default function TodosPage() {
@@ -52,32 +53,66 @@ export default function TodosPage() {
   if (loading)
     return (
       <div className="flex min-h-screen items-center justify-center">
-        Loading...
+        <div className="text-muted-foreground text-sm">Loading...</div>
       </div>
     );
 
+  const completed = todos.filter((t) => t.isCompleted).length;
+
   return (
-    <div className="max-w-2xl mx-auto px-4 py-8">
-      <div className="flex items-center justify-between mb-8">
-        <div>
-          <h1 className="text-2xl font-bold">My Todos</h1>
-          <p className="text-muted-foreground text-sm">
-            Welcome, {displayName}
-          </p>
+    <div className="min-h-screen bg-background">
+      <header className="border-b border-border/50 bg-card/50 backdrop-blur-sm sticky top-0 z-10">
+        <div className="max-w-2xl mx-auto px-4 py-4 flex items-center justify-between">
+          <div>
+            <h1 className="text-lg font-semibold">My Todos</h1>
+            <p className="text-xs text-muted-foreground">
+              Welcome, {displayName}
+            </p>
+          </div>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={handleLogout}
+            className="text-muted-foreground"
+          >
+            <LogOut className="h-4 w-4 mr-2" />
+            Sign out
+          </Button>
         </div>
-        <Button variant="outline" onClick={handleLogout}>
-          Sign out
-        </Button>
-      </div>
-      <div className="mb-6">
-        <TodoForm onSubmit={handleCreate} />
-      </div>
-      <TodoList
-        todos={todos}
-        onUpdate={handleUpdate}
-        onDelete={handleDelete}
-        onEdit={setEditTodo}
-      />
+      </header>
+
+      <main className="max-w-2xl mx-auto px-4 py-8 space-y-8">
+        <div className="grid grid-cols-2 gap-4">
+          <div className="rounded-xl border bg-card p-4">
+            <p className="text-2xl font-bold">{todos.length}</p>
+            <p className="text-sm text-muted-foreground">Total todos</p>
+          </div>
+          <div className="rounded-xl border bg-card p-4">
+            <p className="text-2xl font-bold text-primary">{completed}</p>
+            <p className="text-sm text-muted-foreground">Completed</p>
+          </div>
+        </div>
+
+        <div className="rounded-xl border bg-card p-6">
+          <h2 className="text-sm font-semibold mb-4 text-muted-foreground uppercase tracking-wide">
+            New todo
+          </h2>
+          <TodoForm onSubmit={handleCreate} />
+        </div>
+
+        <div>
+          <h2 className="text-sm font-semibold mb-4 text-muted-foreground uppercase tracking-wide">
+            Tasks ({todos.length - completed} remaining)
+          </h2>
+          <TodoList
+            todos={todos}
+            onUpdate={handleUpdate}
+            onDelete={handleDelete}
+            onEdit={setEditTodo}
+          />
+        </div>
+      </main>
+
       <TodoEditDialog
         todo={editTodo}
         open={editTodo !== null}

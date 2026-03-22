@@ -7,19 +7,22 @@ import { Trash2, Pencil } from "lucide-react";
 import { TodoPriority } from "@/types/todo";
 import type { Todo, UpdateTodoRequest } from "@/types/todo";
 
-const priorityLabel: Record<TodoPriority, string> = {
-  [TodoPriority.Low]: "Low",
-  [TodoPriority.Medium]: "Medium",
-  [TodoPriority.High]: "High",
-};
-
-const priorityVariant: Record<
+const priorityConfig: Record<
   TodoPriority,
-  "secondary" | "outline" | "destructive"
+  { label: string; className: string }
 > = {
-  [TodoPriority.Low]: "secondary",
-  [TodoPriority.Medium]: "outline",
-  [TodoPriority.High]: "destructive",
+  [TodoPriority.Low]: {
+    label: "Low",
+    className: "bg-secondary text-secondary-foreground",
+  },
+  [TodoPriority.Medium]: {
+    label: "Medium",
+    className: "bg-accent text-accent-foreground",
+  },
+  [TodoPriority.High]: {
+    label: "High",
+    className: "bg-destructive/10 text-destructive",
+  },
 };
 
 interface Props {
@@ -30,8 +33,12 @@ interface Props {
 }
 
 export function TodoItem({ todo, onUpdate, onDelete, onEdit }: Props) {
+  const priority = priorityConfig[todo.priority];
+
   return (
-    <div className="flex items-start gap-3 rounded-lg border p-4">
+    <div
+      className={`group flex items-start gap-3 rounded-xl border bg-card p-4 transition-opacity ${todo.isCompleted ? "opacity-60" : ""}`}
+    >
       <Checkbox
         checked={todo.isCompleted}
         onCheckedChange={(checked) =>
@@ -46,35 +53,37 @@ export function TodoItem({ todo, onUpdate, onDelete, onEdit }: Props) {
       />
       <div className="flex-1 min-w-0">
         <p
-          className={`font-medium ${todo.isCompleted ? "line-through text-muted-foreground" : ""}`}
+          className={`font-medium leading-snug ${todo.isCompleted ? "line-through text-muted-foreground" : ""}`}
         >
           {todo.title}
         </p>
         {todo.description && (
-          <p className="text-sm text-muted-foreground mt-1">
+          <p className="text-sm text-muted-foreground mt-1 leading-snug">
             {todo.description}
           </p>
         )}
-        <Badge variant={priorityVariant[todo.priority]} className="mt-2">
-          {priorityLabel[todo.priority]}
-        </Badge>
+        <span
+          className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium mt-2 ${priority.className}`}
+        >
+          {priority.label}
+        </span>
       </div>
-      <div className="flex gap-1">
+      <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
         <Button
           variant="ghost"
           size="icon"
           onClick={() => onEdit(todo)}
-          className="text-muted-foreground hover:text-foreground"
+          className="h-8 w-8 text-muted-foreground hover:text-foreground"
         >
-          <Pencil className="h-4 w-4" />
+          <Pencil className="h-3.5 w-3.5" />
         </Button>
         <Button
           variant="ghost"
           size="icon"
           onClick={() => onDelete(todo.id)}
-          className="text-muted-foreground hover:text-destructive"
+          className="h-8 w-8 text-muted-foreground hover:text-destructive"
         >
-          <Trash2 className="h-4 w-4" />
+          <Trash2 className="h-3.5 w-3.5" />
         </Button>
       </div>
     </div>
