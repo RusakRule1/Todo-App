@@ -12,6 +12,8 @@ import { Button } from "@/components/ui/button";
 import { LogOut } from "lucide-react";
 import { TodoPriority } from "@/types/todo";
 import type { Todo, CreateTodoRequest, UpdateTodoRequest } from "@/types/todo";
+import { TodoSkeleton } from "@/components/todos/TodoSkeleton";
+import { Skeleton } from "@/components/ui/skeleton";
 
 type StatusFilter = "all" | "active" | "completed";
 type PriorityFilter = "all" | TodoPriority;
@@ -84,8 +86,25 @@ export default function TodosPage() {
 
   if (loading)
     return (
-      <div className="flex min-h-screen items-center justify-center">
-        <div className="text-muted-foreground text-sm">Loading...</div>
+      <div className="min-h-screen bg-background">
+        <header className="border-b border-border/50 bg-card/50 backdrop-blur-sm sticky top-0 z-10">
+          <div className="max-w-2xl mx-auto px-4 py-4">
+            <h1 className="text-lg font-semibold">My Todos</h1>
+          </div>
+        </header>
+        <main className="max-w-2xl mx-auto px-4 py-8 space-y-8">
+          <div className="grid grid-cols-2 gap-4">
+            <div className="rounded-xl border bg-card p-4 space-y-2">
+              <Skeleton className="h-8 w-12" />
+              <Skeleton className="h-4 w-20" />
+            </div>
+            <div className="rounded-xl border bg-card p-4 space-y-2">
+              <Skeleton className="h-8 w-12" />
+              <Skeleton className="h-4 w-20" />
+            </div>
+          </div>
+          <TodoSkeleton />
+        </main>
       </div>
     );
 
