@@ -8,4 +8,7 @@ public interface IUserRepository
     Task<User?> GetByIdAsync(Guid id);
     Task AddAsync(User user);
     Task SaveChangesAsync();
+    Task<RefreshToken?> GetRefreshTokenAsync(string token);
+    Task AddRefreshTokenAsync(RefreshToken token);
+    Task RevokeRefreshTokenAsync(string token);
 }

@@ -15,5 +15,19 @@ public class UserRepository(AppDbContext db) : IUserRepository
 
     public async Task AddAsync(User user) => await db.Users.AddAsync(user);
 
+    public Task<RefreshToken?> GetRefreshTokenAsync(string token) =>
+        db.RefreshTokens.Include(r => r.User)
+            .FirstOrDefaultAsync(r => r.Token == token && !r.IsRevoked);
+
+    public async Task AddRefreshTokenAsync(RefreshToken token) =>
+        await db.RefreshTokens.AddAsync(token);
+
+    public async Task RevokeRefreshTokenAsync(string token)
+    {
+        var refreshToken = await db.RefreshTokens.FirstOrDefaultAsync(r => r.Token == token);
+        if (refreshToken is not null)
+            refreshToken.IsRevoked = true;
+    }
+
     public Task SaveChangesAsync() => db.SaveChangesAsync();
 }
