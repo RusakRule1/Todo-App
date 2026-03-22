@@ -10,7 +10,11 @@ import { TodoList } from "@/components/todos/TodoList";
 import { TodoEditDialog } from "@/components/todos/TodoEditDialog";
 import { Button } from "@/components/ui/button";
 import { LogOut } from "lucide-react";
+import { TodoPriority } from "@/types/todo";
 import type { Todo, CreateTodoRequest, UpdateTodoRequest } from "@/types/todo";
+
+type StatusFilter = "all" | "active" | "completed";
+type PriorityFilter = "all" | TodoPriority;
 
 export default function TodosPage() {
   const router = useRouter();
@@ -19,6 +23,8 @@ export default function TodosPage() {
   const [todos, setTodos] = useState<Todo[]>([]);
   const [loading, setLoading] = useState(true);
   const [editTodo, setEditTodo] = useState<Todo | null>(null);
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
+  const [priorityFilter, setPriorityFilter] = useState<PriorityFilter>("all");
 
   useEffect(() => {
     if (!isAuthenticated) {
@@ -30,6 +36,17 @@ export default function TodosPage() {
       .then(setTodos)
       .finally(() => setLoading(false));
   }, [isAuthenticated, accessToken, router]);
+
+  const filtered = todos
+    .filter((t) => {
+      if (statusFilter === "active") return !t.isCompleted;
+      if (statusFilter === "completed") return t.isCompleted;
+      return true;
+    })
+    .filter((t) => {
+      if (priorityFilter === "all") return true;
+      return t.priority === priorityFilter;
+    });
 
   async function handleCreate(data: CreateTodoRequest) {
     try {
@@ -116,11 +133,55 @@ export default function TodosPage() {
         </div>
 
         <div>
-          <h2 className="text-sm font-semibold mb-4 text-muted-foreground uppercase tracking-wide">
-            Tasks ({todos.length - completed} remaining)
-          </h2>
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">
+              Tasks ({todos.length - completed} remaining)
+            </h2>
+          </div>
+
+          <div className="flex flex-wrap gap-2 mb-4">
+            <div className="flex rounded-lg border overflow-hidden">
+              {(["all", "active", "completed"] as StatusFilter[]).map((s) => (
+                <button
+                  key={s}
+                  onClick={() => setStatusFilter(s)}
+                  className={`px-3 py-1.5 text-xs font-medium capitalize transition-colors ${
+                    statusFilter === s
+                      ? "bg-primary text-primary-foreground"
+                      : "bg-card text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {s}
+                </button>
+              ))}
+            </div>
+
+            <div className="flex rounded-lg border overflow-hidden">
+              {(
+                [
+                  { value: "all", label: "All" },
+                  { value: TodoPriority.Low, label: "Low" },
+                  { value: TodoPriority.Medium, label: "Medium" },
+                  { value: TodoPriority.High, label: "High" },
+                ] as { value: PriorityFilter; label: string }[]
+              ).map((p) => (
+                <button
+                  key={p.label}
+                  onClick={() => setPriorityFilter(p.value)}
+                  className={`px-3 py-1.5 text-xs font-medium transition-colors ${
+                    priorityFilter === p.value
+                      ? "bg-primary text-primary-foreground"
+                      : "bg-card text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {p.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
           <TodoList
-            todos={todos}
+            todos={filtered}
             onUpdate={handleUpdate}
             onDelete={handleDelete}
             onEdit={setEditTodo}
