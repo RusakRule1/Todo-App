@@ -6,6 +6,7 @@ import { useAuthStore } from "@/store/authStore";
 import { todosLib } from "@/lib/todos";
 import { TodoForm } from "@/components/todos/TodoForm";
 import { TodoList } from "@/components/todos/TodoList";
+import { TodoEditDialog } from "@/components/todos/TodoEditDialog";
 import { Button } from "@/components/ui/button";
 import type { Todo, CreateTodoRequest, UpdateTodoRequest } from "@/types/todo";
 
@@ -15,6 +16,7 @@ export default function TodosPage() {
     useAuthStore();
   const [todos, setTodos] = useState<Todo[]>([]);
   const [loading, setLoading] = useState(true);
+  const [editTodo, setEditTodo] = useState<Todo | null>(null);
 
   useEffect(() => {
     if (!isAuthenticated) {
@@ -70,7 +72,18 @@ export default function TodosPage() {
       <div className="mb-6">
         <TodoForm onSubmit={handleCreate} />
       </div>
-      <TodoList todos={todos} onUpdate={handleUpdate} onDelete={handleDelete} />
+      <TodoList
+        todos={todos}
+        onUpdate={handleUpdate}
+        onDelete={handleDelete}
+        onEdit={setEditTodo}
+      />
+      <TodoEditDialog
+        todo={editTodo}
+        open={editTodo !== null}
+        onClose={() => setEditTodo(null)}
+        onSave={handleUpdate}
+      />
     </div>
   );
 }

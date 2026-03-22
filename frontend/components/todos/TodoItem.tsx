@@ -3,7 +3,7 @@
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
-import { Trash2 } from "lucide-react";
+import { Trash2, Pencil } from "lucide-react";
 import { TodoPriority } from "@/types/todo";
 import type { Todo, UpdateTodoRequest } from "@/types/todo";
 
@@ -26,9 +26,10 @@ interface Props {
   todo: Todo;
   onUpdate: (id: string, data: UpdateTodoRequest) => Promise<void>;
   onDelete: (id: string) => Promise<void>;
+  onEdit: (todo: Todo) => void;
 }
 
-export function TodoItem({ todo, onUpdate, onDelete }: Props) {
+export function TodoItem({ todo, onUpdate, onDelete, onEdit }: Props) {
   return (
     <div className="flex items-start gap-3 rounded-lg border p-4">
       <Checkbox
@@ -58,14 +59,24 @@ export function TodoItem({ todo, onUpdate, onDelete }: Props) {
           {priorityLabel[todo.priority]}
         </Badge>
       </div>
-      <Button
-        variant="ghost"
-        size="icon"
-        onClick={() => onDelete(todo.id)}
-        className="text-muted-foreground hover:text-destructive"
-      >
-        <Trash2 className="h-4 w-4" />
-      </Button>
+      <div className="flex gap-1">
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={() => onEdit(todo)}
+          className="text-muted-foreground hover:text-foreground"
+        >
+          <Pencil className="h-4 w-4" />
+        </Button>
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={() => onDelete(todo.id)}
+          className="text-muted-foreground hover:text-destructive"
+        >
+          <Trash2 className="h-4 w-4" />
+        </Button>
+      </div>
     </div>
   );
 }

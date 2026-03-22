@@ -7,9 +7,10 @@ interface Props {
   todos: Todo[];
   onUpdate: (id: string, data: UpdateTodoRequest) => Promise<void>;
   onDelete: (id: string) => Promise<void>;
+  onEdit: (todo: Todo) => void;
 }
 
-export function TodoList({ todos, onUpdate, onDelete }: Props) {
+export function TodoList({ todos, onUpdate, onDelete, onEdit }: Props) {
   if (todos.length === 0)
     return (
       <p className="text-muted-foreground text-sm">
@@ -25,6 +26,7 @@ export function TodoList({ todos, onUpdate, onDelete }: Props) {
           todo={todo}
           onUpdate={onUpdate}
           onDelete={onDelete}
+          onEdit={onEdit}
         />
       ))}
     </div>
