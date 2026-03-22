@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import { useAuthStore } from "@/store/authStore";
 import { todosLib } from "@/lib/todos";
 import { TodoForm } from "@/components/todos/TodoForm";
@@ -31,18 +32,32 @@ export default function TodosPage() {
   }, [isAuthenticated, accessToken, router]);
 
   async function handleCreate(data: CreateTodoRequest) {
-    const todo = await todosLib.create(data, accessToken!);
-    setTodos((prev) => [todo, ...prev]);
+    try {
+      const todo = await todosLib.create(data, accessToken!);
+      setTodos((prev) => [todo, ...prev]);
+      toast.success("Todo created.");
+    } catch {
+      toast.error("Failed to create todo.");
+    }
   }
 
   async function handleUpdate(id: string, data: UpdateTodoRequest) {
-    const updated = await todosLib.update(id, data, accessToken!);
-    setTodos((prev) => prev.map((t) => (t.id === id ? updated : t)));
+    try {
+      const updated = await todosLib.update(id, data, accessToken!);
+      setTodos((prev) => prev.map((t) => (t.id === id ? updated : t)));
+    } catch {
+      toast.error("Failed to update todo.");
+    }
   }
 
   async function handleDelete(id: string) {
-    await todosLib.delete(id, accessToken!);
-    setTodos((prev) => prev.filter((t) => t.id !== id));
+    try {
+      await todosLib.delete(id, accessToken!);
+      setTodos((prev) => prev.filter((t) => t.id !== id));
+      toast.success("Todo deleted.");
+    } catch {
+      toast.error("Failed to delete todo.");
+    }
   }
 
   function handleLogout() {

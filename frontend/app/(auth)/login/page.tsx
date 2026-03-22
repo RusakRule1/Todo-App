@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { toast } from "sonner";
 import { authLib } from "@/lib/auth";
 import { useAuthStore } from "@/store/authStore";
 import { loginSchema, type LoginSchema } from "@/lib/validators";
@@ -20,7 +21,6 @@ export default function LoginPage() {
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
-    setError,
   } = useForm<LoginSchema>({ resolver: zodResolver(loginSchema) });
 
   async function onSubmit(data: LoginSchema) {
@@ -29,9 +29,7 @@ export default function LoginPage() {
       setAuth(res);
       router.push("/todos");
     } catch (err: unknown) {
-      setError("root", {
-        message: err instanceof Error ? err.message : "Login failed.",
-      });
+      toast.error(err instanceof Error ? err.message : "Login failed.");
     }
   }
 
@@ -47,13 +45,6 @@ export default function LoginPage() {
         <Card className="shadow-lg border-border/50">
           <form onSubmit={handleSubmit(onSubmit)} noValidate>
             <CardContent className="space-y-4 pt-6 pb-6">
-              {errors.root && (
-                <div className="rounded-md bg-destructive/10 px-3 py-2">
-                  <p className="text-sm text-destructive">
-                    {errors.root.message}
-                  </p>
-                </div>
-              )}
               <div className="space-y-2">
                 <Label htmlFor="email">Email</Label>
                 <Input
