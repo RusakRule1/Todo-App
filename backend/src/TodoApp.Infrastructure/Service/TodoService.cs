@@ -28,6 +28,9 @@ public class TodoService(ITodoRepository todoRepository) : ITodoService
             Title = request.Title,
             Description = request.Description,
             Priority = request.Priority,
+            DueDate = request.DueDate.HasValue
+                ? DateTime.SpecifyKind(request.DueDate.Value, DateTimeKind.Utc)
+                : null,
             UserId = userId
         };
 
@@ -46,6 +49,9 @@ public class TodoService(ITodoRepository todoRepository) : ITodoService
         todo.Title = request.Title;
         todo.Description = request.Description;
         todo.Priority = request.Priority;
+        todo.DueDate = request.DueDate.HasValue
+            ? DateTime.SpecifyKind(request.DueDate.Value, DateTimeKind.Utc)
+            : null;
         todo.IsCompleted = request.IsCompleted;
         todo.CompletedAt = request.IsCompleted ? DateTime.UtcNow : null;
 
@@ -73,6 +79,7 @@ public class TodoService(ITodoRepository todoRepository) : ITodoService
         todo.Description,
         todo.IsCompleted,
         todo.Priority,
+        todo.DueDate,
         todo.CreatedAt,
         todo.CompletedAt
     );

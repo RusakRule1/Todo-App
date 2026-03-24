@@ -10,6 +10,7 @@ export interface Todo {
   description: string | null;
   isCompleted: boolean;
   priority: TodoPriority;
+  dueDate: string | null;
   createdAt: string;
   completedAt: string | null;
 }
@@ -18,6 +19,7 @@ export interface CreateTodoRequest {
   title: string;
   description?: string;
   priority: TodoPriority;
+  dueDate?: string;
 }
 
 export interface UpdateTodoRequest {
@@ -25,4 +27,5 @@ export interface UpdateTodoRequest {
   description?: string;
   priority: TodoPriority;
   isCompleted: boolean;
+  dueDate?: string;
 }

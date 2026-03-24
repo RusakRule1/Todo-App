@@ -3,7 +3,7 @@
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
-import { Trash2, Pencil } from "lucide-react";
+import { Trash2, Pencil, Calendar } from "lucide-react";
 import { TodoPriority } from "@/types/todo";
 import type { Todo, UpdateTodoRequest } from "@/types/todo";
 
@@ -25,6 +25,26 @@ const priorityConfig: Record<
   },
 };
 
+function formatDueDate(dueDate: string) {
+  const due = new Date(dueDate);
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  due.setHours(0, 0, 0, 0);
+
+  const diff = Math.ceil(
+    (due.getTime() - today.getTime()) / (1000 * 60 * 60 * 24),
+  );
+
+  if (diff < 0) return { label: "Overdue", className: "text-destructive" };
+  if (diff === 0) return { label: "Due today", className: "text-orange-500" };
+  if (diff === 1)
+    return { label: "Due tomorrow", className: "text-yellow-500" };
+  return {
+    label: due.toLocaleDateString(),
+    className: "text-muted-foreground",
+  };
+}
+
 interface Props {
   todo: Todo;
   onUpdate: (id: string, data: UpdateTodoRequest) => Promise<void>;
@@ -34,6 +54,8 @@ interface Props {
 
 export function TodoItem({ todo, onUpdate, onDelete, onEdit }: Props) {
   const priority = priorityConfig[todo.priority];
+  const due =
+    todo.dueDate && !todo.isCompleted ? formatDueDate(todo.dueDate) : null;
 
   return (
     <div
@@ -47,6 +69,7 @@ export function TodoItem({ todo, onUpdate, onDelete, onEdit }: Props) {
             description: todo.description ?? undefined,
             priority: todo.priority,
             isCompleted: !!checked,
+            dueDate: todo.dueDate ?? undefined,
           })
         }
         className="mt-0.5"
@@ -62,11 +85,21 @@ export function TodoItem({ todo, onUpdate, onDelete, onEdit }: Props) {
             {todo.description}
           </p>
         )}
-        <span
-          className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium mt-2 ${priority.className}`}
-        >
-          {priority.label}
-        </span>
+        <div className="flex items-center gap-2 mt-2 flex-wrap">
+          <span
+            className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${priority.className}`}
+          >
+            {priority.label}
+          </span>
+          {due && (
+            <span
+              className={`inline-flex items-center gap-1 text-xs ${due.className}`}
+            >
+              <Calendar className="h-3 w-3" />
+              {due.label}
+            </span>
+          )}
+        </div>
       </div>
       <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
         <Button

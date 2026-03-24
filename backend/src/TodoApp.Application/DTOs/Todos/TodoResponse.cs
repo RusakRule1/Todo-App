@@ -8,6 +8,7 @@ public record TodoResponse(
     string? Description,
     bool IsCompleted,
     TodoPriority Priority,
+    DateTime? DueDate,
     DateTime CreatedAt,
     DateTime? CompletedAt
 );

@@ -38,6 +38,7 @@ export function TodoForm({ onSubmit }: Props) {
       title: data.title,
       description: data.description || undefined,
       priority: data.priority,
+      dueDate: data.dueDate || undefined,
     });
     reset();
   }
@@ -69,21 +70,31 @@ export function TodoForm({ onSubmit }: Props) {
           </p>
         )}
       </div>
-      <div className="space-y-2">
-        <Label>Priority</Label>
-        <Select
-          defaultValue={String(TodoPriority.Medium)}
-          onValueChange={(v) => setValue("priority", Number(v) as TodoPriority)}
-        >
-          <SelectTrigger>
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value={String(TodoPriority.Low)}>Low</SelectItem>
-            <SelectItem value={String(TodoPriority.Medium)}>Medium</SelectItem>
-            <SelectItem value={String(TodoPriority.High)}>High</SelectItem>
-          </SelectContent>
-        </Select>
+      <div className="grid grid-cols-2 gap-4">
+        <div className="space-y-2">
+          <Label>Priority</Label>
+          <Select
+            defaultValue={String(TodoPriority.Medium)}
+            onValueChange={(v) =>
+              setValue("priority", Number(v) as TodoPriority)
+            }
+          >
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={String(TodoPriority.Low)}>Low</SelectItem>
+              <SelectItem value={String(TodoPriority.Medium)}>
+                Medium
+              </SelectItem>
+              <SelectItem value={String(TodoPriority.High)}>High</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="dueDate">Due date</Label>
+          <Input id="dueDate" type="date" {...register("dueDate")} />
+        </div>
       </div>
       <Button type="submit" disabled={isSubmitting}>
         {isSubmitting ? "Adding..." : "Add todo"}

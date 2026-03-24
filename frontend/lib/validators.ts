@@ -20,6 +20,7 @@ export const todoSchema = z.object({
   title: z.string().min(1, "Title is required").max(200, "Title is too long"),
   description: z.string().max(1000, "Description is too long").optional(),
   priority: z.number(),
+  dueDate: z.string().optional(),
 });
 
 export type LoginSchema = z.infer<typeof loginSchema>;

@@ -49,6 +49,7 @@ export function TodoEditDialog({ todo, open, onClose, onSave }: Props) {
         title: todo.title,
         description: todo.description ?? "",
         priority: todo.priority,
+        dueDate: todo.dueDate ? todo.dueDate.split("T")[0] : "",
       });
     }
   }, [todo, reset]);
@@ -59,6 +60,7 @@ export function TodoEditDialog({ todo, open, onClose, onSave }: Props) {
       description: data.description || undefined,
       priority: data.priority,
       isCompleted: todo!.isCompleted,
+      dueDate: data.dueDate || undefined,
     });
     onClose();
   }
@@ -90,25 +92,33 @@ export function TodoEditDialog({ todo, open, onClose, onSave }: Props) {
               </p>
             )}
           </div>
-          <div className="space-y-2">
-            <Label>Priority</Label>
-            <Select
-              defaultValue={String(todo?.priority ?? TodoPriority.Medium)}
-              onValueChange={(v) =>
-                setValue("priority", Number(v) as TodoPriority)
-              }
-            >
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value={String(TodoPriority.Low)}>Low</SelectItem>
-                <SelectItem value={String(TodoPriority.Medium)}>
-                  Medium
-                </SelectItem>
-                <SelectItem value={String(TodoPriority.High)}>High</SelectItem>
-              </SelectContent>
-            </Select>
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label>Priority</Label>
+              <Select
+                defaultValue={String(todo?.priority ?? TodoPriority.Medium)}
+                onValueChange={(v) =>
+                  setValue("priority", Number(v) as TodoPriority)
+                }
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={String(TodoPriority.Low)}>Low</SelectItem>
+                  <SelectItem value={String(TodoPriority.Medium)}>
+                    Medium
+                  </SelectItem>
+                  <SelectItem value={String(TodoPriority.High)}>
+                    High
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="edit-dueDate">Due date</Label>
+              <Input id="edit-dueDate" type="date" {...register("dueDate")} />
+            </div>
           </div>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>
