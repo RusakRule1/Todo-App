@@ -10,6 +10,40 @@ services:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: todoapp-backend
+    environment:
+      ConnectionStrings__DefaultConnection: "Host=db;Database=todoapp;Username=postgres;Password=yourpassword"
+      Jwt__Secret: "ce9d8c69ef53649dfb0559e403eb0c56ee9598a3df4f761eef9ef663bdb6b05b"
+      Jwt__Issuer: "TodoApp"
+      Jwt__Audience: "TodoApp"
+      ASPNETCORE_URLS: "http://+:8080"
+    ports:
+      - "8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: todoapp-frontend
+    environment:
+      NEXT_PUBLIC_API_URL: "http://localhost:8080"
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
 
 volumes:
   postgres_data:
